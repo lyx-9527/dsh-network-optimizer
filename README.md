@@ -2,7 +2,7 @@
 
 给 [DeepSeek Harness](https://github.com/deepseek-ai) 用的网络节点优选插件：自动扫描各站点的最优 IP，写进 hosts，绕开 DNS 轮换、黑洞 IP 和证书不匹配这三个坑。
 
-覆盖四组站点（可在配置里只选一部分）：
+覆盖五组站点（可在配置里只选一部分）：
 
 | 分组 | 域名 |
 | --- | --- |
@@ -10,8 +10,9 @@
 | **PokéCatch** | pokecatch-online.app / www / static.cloudflareinsights.com / netlify / supabase |
 | **通用源** | registry.npmjs.org / pypi.org / files.pythonhosted.org / cdn.jsdelivr.net / unpkg.com / cdnjs.cloudflare.com / hf-mirror.com |
 | **Steam** | cdn.akamai / cdn.cloudflare / cdn.fastly .steamstatic.com / media.steampowered.com / steamcdn-a.akamaihd.net / login / help.steampowered.com / community / clan .akamai.steamstatic.com |
+| **流放之路** | pathofexile2.com / www / pathofexile.com / www / pathofexile.tw / www（Cloudflare）、web / patch .poecdn.com（Akamai）、eeeeeeeedison.github.io（GitHub Pages 中文指南） |
 
-> 没收录的：`huggingface.co`（SNI 级阻断，hosts 救不了，请用 `hf-mirror.com`）、Docker Hub（DNS 返回黑洞 IP，需代理）、`gist.github.com`（独立服务，IP 不在 140.82 段）、Steam 的 `store.steampowered.com` / `steamcommunity.com` / `api.steampowered.com`（同为 SNI 级阻断，换任何 IP 都超时或 RST，hosts 救不了；真正影响下载速度的 `steamstatic` / `akamaihd` CDN 已收录优化）。
+> 没收录的：`huggingface.co`（SNI 级阻断，hosts 救不了，请用 `hf-mirror.com`）、Docker Hub（DNS 返回黑洞 IP，需代理）、`gist.github.com`（独立服务，IP 不在 140.82 段）、Steam 的 `store.steampowered.com` / `steamcommunity.com` / `api.steampowered.com`、以及 POE 的 `poe.com`（同为 SNI 级阻断，换任何 IP 都超时或 RST，hosts 救不了；真正影响 Steam 下载速度的 `steamstatic` / `akamaihd` CDN、以及 POE 官网/下载/指南域名都已收录优化）。
 
 > 一句话：**不是"找个快 IP"，而是按域名的证书和服务语义选出唯一可用 IP，并保证它不会拖慢客户端。**
 
@@ -45,7 +46,7 @@
 
 ## 站点分组（0.5.0 起）
 
-页面上的三组站点**常驻显示**，不再只列已钉住的：
+页面上的五组站点**常驻显示**，不再只列已钉住的：
 
 - 每组一个复选框，勾选才参与扫描；**取消勾选不会把已钉的 IP 抹掉**，只是这轮跳过它。至少留一组。
 - 点组名折叠/展开。默认展开有钉住条目的组。

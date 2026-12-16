@@ -1,5 +1,5 @@
 /**
- * 站点表自检：github / pokecatch / common / steam 四组都要能被正确切分，且关键规格不退化。
+ * 站点表自检：github / pokecatch / common / steam / poe 五组都要能被正确切分，且关键规格不退化。
  * 把「域名清单 / 探测路径 / 判定码 / 候选池」当成契约来钉，防止以后改一处漏一处。
  */
 import assert from 'node:assert/strict';
@@ -12,15 +12,16 @@ const check = (label, fn) => {
   console.log(`PASS  ${label}`);
 };
 
-check('四个站点都在', () => {
-  assert.deepEqual(Object.keys(T.SITES).sort(), ['common', 'github', 'pokecatch', 'steam']);
+check('五个站点都在', () => {
+  assert.deepEqual(Object.keys(T.SITES).sort(), ['common', 'github', 'poe', 'pokecatch', 'steam']);
   assert.equal(T.SITES.github.domains.length, 10);
   assert.equal(T.SITES.pokecatch.domains.length, 5);
   assert.equal(T.SITES.common.domains.length, 7);
   assert.equal(T.SITES.steam.domains.length, 9);
+  assert.equal(T.SITES.poe.domains.length, 9);
 });
 
-check('域名表覆盖四个站点的全部域名', () => {
+check('域名表覆盖五个站点的全部域名', () => {
   const all = Object.values(T.SITES)
     .flatMap((site) => site.domains)
     .sort();
@@ -34,20 +35,25 @@ check('siteOf 正确归类', () => {
   assert.equal(T.siteOf('qglircqqrtgdvxawisoz.supabase.co'), 'pokecatch');
   assert.equal(T.siteOf('cdn.akamai.steamstatic.com'), 'steam');
   assert.equal(T.siteOf('steamcdn-a.akamaihd.net'), 'steam');
+  assert.equal(T.siteOf('pathofexile2.com'), 'poe');
+  assert.equal(T.siteOf('web.poecdn.com'), 'poe');
+  assert.equal(T.siteOf('eeeeeeeedison.github.io'), 'poe');
   // 未知域名归到 unknown，不会被扫（sanitizeSites 会把它丢掉）
   assert.equal(T.siteOf('unknown.example.com'), 'unknown');
   assert.deepEqual(T.sanitizeSites(['unknown']), []);
 });
 
 check('站点筛选：空=全部，指定=只扫那一个，非法值被丢弃', () => {
-  assert.equal(T.activeDomains({}).length, 31);
-  assert.equal(T.activeDomains({ sites: [] }).length, 31);
+  assert.equal(T.activeDomains({}).length, 40);
+  assert.equal(T.activeDomains({ sites: [] }).length, 40);
   assert.deepEqual(T.activeDomains({ sites: ['pokecatch'] }).sort(), [...T.SITES.pokecatch.domains].sort());
   assert.equal(T.activeDomains({ sites: ['github'] }).length, 10);
   assert.deepEqual(T.activeDomains({ sites: ['steam'] }).sort(), [...T.SITES.steam.domains].sort());
+  assert.deepEqual(T.activeDomains({ sites: ['poe'] }).sort(), [...T.SITES.poe.domains].sort());
   assert.deepEqual(T.sanitizeSites(['github', 'nope', 'pokecatch']), ['github', 'pokecatch']);
   assert.deepEqual(T.sanitizeSites(['common']), ['common']);
   assert.deepEqual(T.sanitizeSites(['steam']), ['steam']);
+  assert.deepEqual(T.sanitizeSites(['poe']), ['poe']);
   assert.equal(T.activeDomains({ sites: ['common'] }).length, 7);
   assert.deepEqual(T.sanitizeSites('github'), []);
   assert.deepEqual(T.sanitizeSites(['github', 'github']), ['github']);
@@ -102,6 +108,22 @@ check('Steam 站点规格（实测：全走 Akamai/Fastly 静态 CDN，SNI 阻�
   assert.deepEqual(T.DOMAINS['login.steampowered.com'].okCodes, [200, 301, 302, 404]);
   // 三个 SNI 级阻断域名：换任何 IP 都超时/RST，hosts 救不了，绝不能进表
   for (const dead of ['store.steampowered.com', 'steamcommunity.com', 'api.steampowered.com']) {
+    assert.equal(T.DOMAINS[dead], undefined, `${dead} 是 SNI 阻断，不该收录`);
+  }
+});
+
+check('POE 站点规格（实测：官网走 CF、下载 CDN 走 Akamai、指南走 GitHub Pages；SNI 阻断域名不收录）', () => {
+  assert.equal(T.DOMAINS['pathofexile2.com'].path, '/');
+  assert.deepEqual(T.DOMAINS['pathofexile2.com'].okCodes, [200]);
+  for (const d of ['pathofexile2.com', 'www.pathofexile2.com', 'pathofexile.com', 'www.pathofexile.com', 'pathofexile.tw', 'www.pathofexile.tw']) {
+    assert.deepEqual(T.DOMAINS[d].pool, T.CF_POOL, `${d} 应共用 CF_POOL`);
+  }
+  assert.deepEqual(T.DOMAINS['web.poecdn.com'].pool, ['23.220.251.136', '23.220.251.134']);
+  assert.deepEqual(T.DOMAINS['patch.poecdn.com'].pool, ['23.60.96.136', '23.60.96.162']);
+  assert.equal(T.DOMAINS['eeeeeeeedison.github.io'].path, '/pokecatch-online-guide/guide/progression-teams');
+  assert.deepEqual(T.DOMAINS['eeeeeeeedison.github.io'].pool, ['185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153']);
+  // poe.com / steamcommunity.com 是 SNI 级阻断，换任何 IP 都 ConnectionReset，绝不能收录
+  for (const dead of ['poe.com', 'steamcommunity.com']) {
     assert.equal(T.DOMAINS[dead], undefined, `${dead} 是 SNI 阻断，不该收录`);
   }
 });
