@@ -1,5 +1,5 @@
 /**
- * 站点表自检：github / pokecatch 两个站点都要能被正确切分，且关键规格不退化。
+ * 站点表自检：github / pokecatch / common / steam 四组都要能被正确切分，且关键规格不退化。
  * 把「域名清单 / 探测路径 / 判定码 / 候选池」当成契约来钉，防止以后改一处漏一处。
  */
 import assert from 'node:assert/strict';
@@ -12,14 +12,15 @@ const check = (label, fn) => {
   console.log(`PASS  ${label}`);
 };
 
-check('三个站点都在', () => {
-  assert.deepEqual(Object.keys(T.SITES).sort(), ['common', 'github', 'pokecatch']);
+check('四个站点都在', () => {
+  assert.deepEqual(Object.keys(T.SITES).sort(), ['common', 'github', 'pokecatch', 'steam']);
   assert.equal(T.SITES.github.domains.length, 10);
   assert.equal(T.SITES.pokecatch.domains.length, 5);
   assert.equal(T.SITES.common.domains.length, 7);
+  assert.equal(T.SITES.steam.domains.length, 9);
 });
 
-check('域名表覆盖三个站点的全部域名', () => {
+check('域名表覆盖四个站点的全部域名', () => {
   const all = Object.values(T.SITES)
     .flatMap((site) => site.domains)
     .sort();
@@ -31,18 +32,22 @@ check('siteOf 正确归类', () => {
   assert.equal(T.siteOf('raw.githubusercontent.com'), 'github');
   assert.equal(T.siteOf('pokecatch-online.app'), 'pokecatch');
   assert.equal(T.siteOf('qglircqqrtgdvxawisoz.supabase.co'), 'pokecatch');
+  assert.equal(T.siteOf('cdn.akamai.steamstatic.com'), 'steam');
+  assert.equal(T.siteOf('steamcdn-a.akamaihd.net'), 'steam');
   // 未知域名归到 unknown，不会被扫（sanitizeSites 会把它丢掉）
   assert.equal(T.siteOf('unknown.example.com'), 'unknown');
   assert.deepEqual(T.sanitizeSites(['unknown']), []);
 });
 
 check('站点筛选：空=全部，指定=只扫那一个，非法值被丢弃', () => {
-  assert.equal(T.activeDomains({}).length, 22);
-  assert.equal(T.activeDomains({ sites: [] }).length, 22);
+  assert.equal(T.activeDomains({}).length, 31);
+  assert.equal(T.activeDomains({ sites: [] }).length, 31);
   assert.deepEqual(T.activeDomains({ sites: ['pokecatch'] }).sort(), [...T.SITES.pokecatch.domains].sort());
   assert.equal(T.activeDomains({ sites: ['github'] }).length, 10);
+  assert.deepEqual(T.activeDomains({ sites: ['steam'] }).sort(), [...T.SITES.steam.domains].sort());
   assert.deepEqual(T.sanitizeSites(['github', 'nope', 'pokecatch']), ['github', 'pokecatch']);
   assert.deepEqual(T.sanitizeSites(['common']), ['common']);
+  assert.deepEqual(T.sanitizeSites(['steam']), ['steam']);
   assert.equal(T.activeDomains({ sites: ['common'] }).length, 7);
   assert.deepEqual(T.sanitizeSites('github'), []);
   assert.deepEqual(T.sanitizeSites(['github', 'github']), ['github']);
@@ -86,6 +91,19 @@ check('CF 站点都用同一份池子', () => {
     assert.deepEqual(T.DOMAINS[domain].pool, T.CF_POOL, domain);
   }
   assert.deepEqual(T.DOMAINS['pokecatch-online.netlify.app'].pool, ['52.74.6.109', '13.215.239.219']);
+});
+
+check('Steam 站点规格（实测：全走 Akamai/Fastly 静态 CDN，SNI 阻断的域名绝不收录）', () => {
+  // 下载域名按真实图片资源探测，根路径没什么意义
+  assert.equal(T.DOMAINS['cdn.akamai.steamstatic.com'].path, '/steam/apps/10/header.jpg');
+  assert.deepEqual(T.DOMAINS['steamcdn-a.akamaihd.net'].pool, ['23.220.71.199', '23.220.71.206', '23.220.71.173', '23.220.71.147']);
+  assert.deepEqual(T.DOMAINS['cdn.fastly.steamstatic.com'].pool, ['140.248.167.52']);
+  // login/help 根路径会 302，算正常
+  assert.deepEqual(T.DOMAINS['login.steampowered.com'].okCodes, [200, 301, 302, 404]);
+  // 三个 SNI 级阻断域名：换任何 IP 都超时/RST，hosts 救不了，绝不能进表
+  for (const dead of ['store.steampowered.com', 'steamcommunity.com', 'api.steampowered.com']) {
+    assert.equal(T.DOMAINS[dead], undefined, `${dead} 是 SNI 阻断，不该收录`);
+  }
 });
 
 console.log(`\n${pass}/${pass} passed`);
