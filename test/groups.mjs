@@ -52,10 +52,10 @@ ok('activeSites 不会因为只勾了 custom 就回落成全选', () => {
   const applied = [{ domain: 'github.com', ip: '203.0.113.1', site: 'github' }]; // TEST-NET-3，不可路由
   // 预先把两组都写进 hosts，模拟「上一次优化已经钉了两组」
   writeFileSync(hostsFile, [
-    '# >>> dsh-github-optimizer >>>',
+    '# >>> dsh-network-optimizer >>>',
     '104.16.0.7\tregistry.npmjs.org',
     '203.0.113.1\tgithub.com',
-    '# <<< dsh-github-optimizer <<<',
+    '# <<< dsh-network-optimizer <<<',
     '',
   ].join('\r\n'));
   // timeoutMs 会被 normalizeConfig 钳到 1000 下限，故意给 1 是没用的。

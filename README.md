@@ -1,4 +1,4 @@
-# dsh-github-optimizer
+# dsh-network-optimizer
 
 给 [DeepSeek Harness](https://github.com/deepseek-ai) 用的网络节点优选插件：自动扫描各站点的最优 IP，写进 hosts，绕开 DNS 轮换、黑洞 IP 和证书不匹配这三个坑。
 
@@ -99,17 +99,17 @@ https://www.jsdelivr.com      ← 完整网址、裸域名、带端口都可以
 
 ```bash
 # 在 DSH 的 profile 目录里
-npm install dsh-github-optimizer
+npm install dsh-network-optimizer
 ```
 
 或者从源码装：
 
 ```bash
-git clone <this-repo> dsh-github-optimizer
-cd dsh-github-optimizer
+git clone <this-repo> dsh-network-optimizer
+cd dsh-network-optimizer
 ```
 
-然后在 DSH 的 **设置 → 插件** 里启用 `dsh-github-optimizer`（bundle patch 会自动把它挂进配置树）。
+然后在 DSH 的 **设置 → 插件** 里启用 `dsh-network-optimizer`（bundle patch 会自动把它挂进配置树）。
 
 ## 用法
 
@@ -124,8 +124,8 @@ github_node_apply  { rounds: 3 }          # 扫描 + 写入 + 复验
 写入后 hosts 里会多出这样一段（下一次写入会整体替换）：
 
 ```
-# >>> dsh-github-optimizer >>>
-# 由 dsh-github-optimizer 生成于 2026-12-06T09:52:11.000Z —— 手工改会被下次写入覆盖
+# >>> dsh-network-optimizer >>>
+# 由 dsh-network-optimizer 生成于 2026-12-06T09:52:11.000Z —— 手工改会被下次写入覆盖
 ## 一个域名只钉一个 IP：多 IP 时客户端会轮换，首个死 IP 会让每次请求白等数秒
 140.82.121.4	github.com
 20.27.177.116	api.github.com
@@ -136,7 +136,7 @@ github_node_apply  { rounds: 3 }          # 扫描 + 写入 + 复验
 185.199.109.133	avatars.githubusercontent.com
 185.199.111.133	live.github.com
 185.199.109.133	collector.github.com
-# <<< dsh-github-optimizer <<<
+# <<< dsh-network-optimizer <<<
 ```
 
 ## 配置
@@ -145,7 +145,7 @@ github_node_apply  { rounds: 3 }          # 扫描 + 写入 + 复验
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `backupDir` | `<DSH_HOME>/gh-optimizer/backups` | hosts 备份目录；每次写入前自动备份 |
+| `backupDir` | `<DSH_HOME>/network-optimizer/backups` | hosts 备份目录；每次写入前自动备份 |
 | `hostsPath` | `C:\Windows\System32\drivers\etc\hosts` | 目标 hosts 文件 |
 | `timeoutMs` | `6000` | 单次探测超时 |
 | `concurrency` | `6` | 域名内并发；不建议调高（并发探测会把边缘节点打出限速） |

@@ -50,8 +50,8 @@ const fn = new Function('ctx', 'window', 'document', 'React', 'h', `
 const { isOurPage } = fn(ctx, global.window, { createElement: () => ({ remove() {} }), head: { append() {} } }, { ...fakeReact, ...hooks }, h);
 
 const cases = [
-  [{ kind: 'bundle', pkg: { name: 'dsh-github-optimizer' } }, true, '自己的包页'],
-  [{ kind: 'row', pkg: { name: 'dsh-github-optimizer' }, row: { rowId: 'dsh-github-optimizer' } }, true, '自己的行页'],
+  [{ kind: 'bundle', pkg: { name: 'dsh-network-optimizer' } }, true, '自己的包页'],
+  [{ kind: 'row', pkg: { name: 'dsh-network-optimizer' }, row: { rowId: 'dsh-network-optimizer' } }, true, '自己的行页'],
   [{ kind: 'bundle', pkg: { name: 'dsh-pet' } }, false, '别人的包页'],
   [{ kind: 'row', pkg: { name: 'dsh-pet' }, row: { rowId: 'dsh-pet' } }, false, '别人的行页'],
   [{ kind: 'item', id: 'dsh-ops' }, false, '官方插件页'],

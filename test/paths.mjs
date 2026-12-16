@@ -19,7 +19,7 @@ function sandbox({ optimized = false } = {}) {
   const stateDir = join(dir, 'state');
   mkdirSync(stateDir, { recursive: true });
   // 文件必须真的存在：backupHosts 会 copyFileSync 它
-  writeFileSync(hostsPath, '# >>> dsh-github-optimizer >>>\n1.2.3.4\tnothing.example\n# <<< dsh-github-optimizer <<<\n');
+  writeFileSync(hostsPath, '# >>> dsh-network-optimizer >>>\n1.2.3.4\tnothing.example\n# <<< dsh-network-optimizer <<<\n');
   // 只选一个不存在于 SITES 的组 → 一个域名都不扫，不真跑网络几分钟
   const cfg = T.normalizeConfig({
     hostsPath,

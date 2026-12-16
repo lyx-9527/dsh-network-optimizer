@@ -50,7 +50,7 @@ console.log('\n--- 写入后的 hosts ---\n' + content);
 // 3) 幂等：再写一次不应堆叠托管块
 await tools.get('github_node_apply').execute({ entries: [{ domain: 'api.github.com', ip: '20.27.177.116' }] });
 const again = readFileSync(hostsPath, 'utf8');
-const blocks = (again.match(/# >>> dsh-github-optimizer >>>/g) || []).length;
+const blocks = (again.match(/# >>> dsh-network-optimizer >>>/g) || []).length;
 console.log('托管块数量:', blocks, blocks === 1 ? '(幂等 OK)' : '(堆叠了！)');
 
 // 4) status 能读回

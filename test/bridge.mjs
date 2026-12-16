@@ -59,7 +59,7 @@ apply(fakeCtx, {
   concurrency: 8,
 });
 
-const PREFIX = '/api/dsh-github-optimizer';
+const PREFIX = '/api/dsh-network-optimizer';
 const results = [];
 function check(name, ok, detail = '') {
   results.push({ name, ok, detail });
@@ -148,7 +148,7 @@ if (terminal) {
   console.log(`      终态: phase=${terminal.phase} entries=${terminal.entries?.length ?? 0} lastError=${terminal.lastError ?? '-'}`);
   if (terminal.phase === 'optimized') {
     const hosts = readFileSync(hostsFile, 'utf8');
-    check('托管块已写入', hosts.includes('>>> dsh-github-optimizer >>>'));
+    check('托管块已写入', hosts.includes('>>> dsh-network-optimizer >>>'));
     check('用户原条目保留', hosts.includes('127.0.0.1 pokebonk.com'));
     check('备份存在', !!terminal.backupPath && existsSync(terminal.backupPath), terminal.backupPath);
 
@@ -168,7 +168,7 @@ if (terminal) {
       check('refresh 后回到优化态', stFile.phase === 'optimized', stFile.phase);
       check('refresh 留下新快照', Boolean(stFile.snapshotPath) && existsSync(stFile.snapshotPath));
       check('refresh 没换掉最初恢复点', stFile.backupPath === origBackup, `${stFile.backupPath} vs ${origBackup}`);
-      check('refresh 后托管块还在', hosts2.includes('>>> dsh-github-optimizer >>>'));
+      check('refresh 后托管块还在', hosts2.includes('>>> dsh-network-optimizer >>>'));
       check('refresh 后用户条目还在', hosts2.includes('127.0.0.1 pokebonk.com'));
     }
 
@@ -189,7 +189,7 @@ if (terminal) {
 const baseline = readFileSync(hostsFile, 'utf8');
 writeFileSync(
   hostsFile,
-  `${baseline.replace(/\s+$/, '')}\r\n# >>> dsh-github-optimizer >>>\r\n140.82.121.4 github.com\r\n# <<< dsh-github-optimizer <<<\r\n`,
+  `${baseline.replace(/\s+$/, '')}\r\n# >>> dsh-network-optimizer >>>\r\n140.82.121.4 github.com\r\n# <<< dsh-network-optimizer <<<\r\n`,
   'utf8',
 );
 
@@ -201,7 +201,7 @@ check('从块里读回条目', s3.body.entries.length === 1 && s3.body.entries[0
 r = await call('POST', 'restore', {});
 check('无备份也能恢复', r.body?.ok === true && r.body.mode === 'block-removed', `mode=${r.body?.mode}`);
 const cleaned = readFileSync(hostsFile, 'utf8');
-check('托管块已摘除', !cleaned.includes('dsh-github-optimizer'));
+check('托管块已摘除', !cleaned.includes('dsh-network-optimizer'));
 check('用户条目还在', cleaned.includes('127.0.0.1 pokebonk.com'));
 s3 = await call('GET', 'status');
 check('恢复后回到 idle', s3.body.phase === 'idle', s3.body.phase);

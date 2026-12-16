@@ -1,5 +1,5 @@
 {
-  "name": "dsh-github-optimizer",
+  "name": "dsh-network-optimizer",
   "version": "0.7.0",
   "description": "网络节点优化：GitHub / PokéCatch / Steam / 流放之路 / 通用源（npm、PyPI、CDN、HF 镜像）一键优选 IP 写入 hosts；设置侧栏有独立入口，可再点一次还原。",
   "icon": "assets/icon.svg",
@@ -19,11 +19,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lyx-9527/dsh-github-optimizer.git"
+    "url": "git+https://github.com/lyx-9527/dsh-network-optimizer.git"
   },
-  "homepage": "https://github.com/lyx-9527/dsh-github-optimizer#readme",
+  "homepage": "https://github.com/lyx-9527/dsh-network-optimizer#readme",
   "bugs": {
-    "url": "https://github.com/lyx-9527/dsh-github-optimizer/issues"
+    "url": "https://github.com/lyx-9527/dsh-network-optimizer/issues"
   },
   "type": "module",
   "main": "lib/index.js",
